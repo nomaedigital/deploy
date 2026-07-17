@@ -1,0 +1,21 @@
+version: 1
+
+rules:
+  - match: "services/**/deploy*.sh"
+    checks: [aws]
+    risk: high
+
+targets:
+  "script:services/api/deploy-api":
+    aliases: ["demo:api"]
+    label: "API"
+  "vercel:apps/web":
+    aliases: ["demo:web"]
+    label: "Web"
+
+groups:
+  "demo:all":
+    label: "Demo application"
+    targets:
+      - "script:services/api/deploy-api"
+      - "vercel:apps/web"

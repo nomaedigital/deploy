@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+REPOSITORY_ROOT="$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)"
+VERSION="$(cat "$(dirname "$0")/version")"
+BINARY="$(dirname "$0")/bin/deploy"
+
+if [ ! -x "$BINARY" ] || ! "$BINARY" --version 2>/dev/null | grep -q "$VERSION"; then
+  DEPLOY_VERSION="$VERSION" DEPLOY_INSTALL_DIR="$(dirname "$0")/bin" sh "$REPOSITORY_ROOT/install.sh"
+fi
+exec "$BINARY" --repo "$REPOSITORY_ROOT" "$@"

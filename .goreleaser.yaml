@@ -1,0 +1,36 @@
+version: 2
+
+project_name: deploy
+
+builds:
+  - id: deploy
+    main: ./cmd/deploy
+    binary: deploy
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w
+      - -X github.com/nomaedigital/deploy/internal/app.buildVersion={{.Version}}
+      - -X github.com/nomaedigital/deploy/internal/app.buildCommit={{.ShortCommit}}
+
+archives:
+  - ids: [deploy]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: git
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+
+release:
+  draft: false
+  prerelease: auto
